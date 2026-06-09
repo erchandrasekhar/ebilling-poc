@@ -1,0 +1,435 @@
+{
+  "products": [
+    {
+      "id": "prod-shirt-blue-l",
+      "barcode": "890100100001",
+      "sku": "SH-BLU-L",
+      "name": "Oxford Cotton Shirt",
+      "category": "Shirts",
+      "brand": "Urban Loom",
+      "size": "L",
+      "color": "Blue",
+      "purchasePrice": 620,
+      "sellingPrice": 1299,
+      "gst": 5,
+      "stock": 22,
+      "minStock": 6,
+      "variants": [
+        {
+          "size": "L",
+          "color": "Blue",
+          "stock": 24
+        },
+        {
+          "size": "XL",
+          "color": "Blue",
+          "stock": 16
+        },
+        {
+          "size": "L",
+          "color": "Black",
+          "stock": 12
+        }
+      ],
+      "createdAt": "2026-06-01T09:30:00.000Z"
+    },
+    {
+      "id": "prod-tee-white-m",
+      "barcode": "890100100002",
+      "sku": "TS-WHT-M",
+      "name": "Classic Crew T-Shirt",
+      "category": "T-Shirts",
+      "brand": "Cotton Bay",
+      "size": "M",
+      "color": "White",
+      "purchasePrice": 210,
+      "sellingPrice": 499,
+      "gst": 5,
+      "stock": 41,
+      "minStock": 10,
+      "variants": [
+        {
+          "size": "M",
+          "color": "White",
+          "stock": 42
+        },
+        {
+          "size": "L",
+          "color": "White",
+          "stock": 30
+        },
+        {
+          "size": "M",
+          "color": "Navy",
+          "stock": 18
+        }
+      ],
+      "createdAt": "2026-06-01T09:45:00.000Z"
+    },
+    {
+      "id": "prod-jeans-black-32",
+      "barcode": "890100100003",
+      "sku": "JN-BLK-32",
+      "name": "Slim Fit Denim Jeans",
+      "category": "Jeans",
+      "brand": "Denim Dock",
+      "size": "32",
+      "color": "Black",
+      "purchasePrice": 780,
+      "sellingPrice": 1799,
+      "gst": 12,
+      "stock": 8,
+      "minStock": 5,
+      "variants": [
+        {
+          "size": "30",
+          "color": "Black",
+          "stock": 5
+        },
+        {
+          "size": "32",
+          "color": "Black",
+          "stock": 8
+        },
+        {
+          "size": "34",
+          "color": "Blue",
+          "stock": 11
+        }
+      ],
+      "createdAt": "2026-06-02T10:10:00.000Z"
+    },
+    {
+      "id": "prod-kurta-green-l",
+      "barcode": "890100100004",
+      "sku": "KU-GRN-L",
+      "name": "Festive Cotton Kurta",
+      "category": "Kurtas",
+      "brand": "Rang Studio",
+      "size": "L",
+      "color": "Green",
+      "purchasePrice": 540,
+      "sellingPrice": 1199,
+      "gst": 5,
+      "stock": 3,
+      "minStock": 6,
+      "variants": [
+        {
+          "size": "M",
+          "color": "Green",
+          "stock": 10
+        },
+        {
+          "size": "L",
+          "color": "Green",
+          "stock": 4
+        },
+        {
+          "size": "XL",
+          "color": "Maroon",
+          "stock": 9
+        }
+      ],
+      "createdAt": "2026-06-02T11:00:00.000Z"
+    },
+    {
+      "id": "prod-jacket-grey-xl",
+      "barcode": "890100100005",
+      "sku": "JK-GRY-XL",
+      "name": "Lightweight Bomber Jacket",
+      "category": "Jackets",
+      "brand": "North Thread",
+      "size": "XL",
+      "color": "Grey",
+      "purchasePrice": 1150,
+      "sellingPrice": 2499,
+      "gst": 12,
+      "stock": 6,
+      "minStock": 4,
+      "variants": [
+        {
+          "size": "L",
+          "color": "Grey",
+          "stock": 6
+        },
+        {
+          "size": "XL",
+          "color": "Grey",
+          "stock": 7
+        }
+      ],
+      "createdAt": "2026-06-03T12:15:00.000Z"
+    }
+  ],
+  "customers": [
+    {
+      "id": "cust-walk-in",
+      "name": "Walk-In Customer",
+      "mobile": "0000000000",
+      "address": ""
+    },
+    {
+      "id": "cust-aanya",
+      "name": "Aanya Sharma",
+      "mobile": "9876543210",
+      "address": "Indiranagar, Bengaluru"
+    },
+    {
+      "id": "cust-rahul",
+      "name": "Rahul Mehta",
+      "mobile": "9988776655",
+      "address": "Koramangala, Bengaluru"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-sample-1",
+      "invoiceNo": "INV-20260607093000",
+      "customerId": "cust-aanya",
+      "items": [
+        {
+          "id": "prod-shirt-blue-l",
+          "name": "Oxford Cotton Shirt",
+          "sku": "SH-BLU-L",
+          "barcode": "890100100001",
+          "sellingPrice": 1299,
+          "gst": 5,
+          "quantity": 1
+        },
+        {
+          "id": "prod-tee-white-m",
+          "name": "Classic Crew T-Shirt",
+          "sku": "TS-WHT-M",
+          "barcode": "890100100002",
+          "sellingPrice": 499,
+          "gst": 5,
+          "quantity": 2
+        }
+      ],
+      "subtotal": 2297,
+      "discount": 114.85,
+      "tax": 109.1075,
+      "grandTotal": 2291.2575,
+      "paymentMethod": "UPI",
+      "createdAt": "2026-06-07T04:00:00.000Z"
+    },
+    {
+      "id": "4be0d2c9-c982-4597-bb67-a4aacb3b4bc4",
+      "invoiceNo": "INV-20260607065744",
+      "customerId": "cust-walk-in",
+      "items": [
+        {
+          "id": "prod-shirt-blue-l",
+          "barcode": "890100100001",
+          "sku": "SH-BLU-L",
+          "name": "Oxford Cotton Shirt",
+          "category": "Shirts",
+          "brand": "Urban Loom",
+          "size": "L",
+          "color": "Blue",
+          "purchasePrice": 620,
+          "sellingPrice": 1299,
+          "gst": 5,
+          "stock": 24,
+          "minStock": 6,
+          "variants": [
+            {
+              "size": "L",
+              "color": "Blue",
+              "stock": 24
+            },
+            {
+              "size": "XL",
+              "color": "Blue",
+              "stock": 16
+            },
+            {
+              "size": "L",
+              "color": "Black",
+              "stock": 12
+            }
+          ],
+          "createdAt": "2026-06-01T09:30:00.000Z",
+          "quantity": 1
+        },
+        {
+          "id": "prod-tee-white-m",
+          "barcode": "890100100002",
+          "sku": "TS-WHT-M",
+          "name": "Classic Crew T-Shirt",
+          "category": "T-Shirts",
+          "brand": "Cotton Bay",
+          "size": "M",
+          "color": "White",
+          "purchasePrice": 210,
+          "sellingPrice": 499,
+          "gst": 5,
+          "stock": 42,
+          "minStock": 10,
+          "variants": [
+            {
+              "size": "M",
+              "color": "White",
+              "stock": 42
+            },
+            {
+              "size": "L",
+              "color": "White",
+              "stock": 30
+            },
+            {
+              "size": "M",
+              "color": "Navy",
+              "stock": 18
+            }
+          ],
+          "createdAt": "2026-06-01T09:45:00.000Z",
+          "quantity": 1
+        },
+        {
+          "id": "prod-kurta-green-l",
+          "barcode": "890100100004",
+          "sku": "KU-GRN-L",
+          "name": "Festive Cotton Kurta",
+          "category": "Kurtas",
+          "brand": "Rang Studio",
+          "size": "L",
+          "color": "Green",
+          "purchasePrice": 540,
+          "sellingPrice": 1199,
+          "gst": 5,
+          "stock": 4,
+          "minStock": 6,
+          "variants": [
+            {
+              "size": "M",
+              "color": "Green",
+              "stock": 10
+            },
+            {
+              "size": "L",
+              "color": "Green",
+              "stock": 4
+            },
+            {
+              "size": "XL",
+              "color": "Maroon",
+              "stock": 9
+            }
+          ],
+          "createdAt": "2026-06-02T11:00:00.000Z",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 2997,
+      "discount": 0,
+      "tax": 149.85000000000002,
+      "grandTotal": 3146.85,
+      "paymentMethod": "Cash",
+      "createdAt": "2026-06-07T06:57:44.234Z"
+    },
+    {
+      "id": "6f052a95-8157-460e-9d40-e1bbea800b93",
+      "invoiceNo": "INV-20260609034801",
+      "customerId": "cust-walk-in",
+      "items": [
+        {
+          "id": "prod-shirt-blue-l",
+          "barcode": "890100100001",
+          "sku": "SH-BLU-L",
+          "name": "Oxford Cotton Shirt",
+          "category": "Shirts",
+          "brand": "Urban Loom",
+          "size": "L",
+          "color": "Blue",
+          "purchasePrice": 620,
+          "sellingPrice": 1299,
+          "gst": 5,
+          "stock": 23,
+          "minStock": 6,
+          "variants": [
+            {
+              "size": "L",
+              "color": "Blue",
+              "stock": 24
+            },
+            {
+              "size": "XL",
+              "color": "Blue",
+              "stock": 16
+            },
+            {
+              "size": "L",
+              "color": "Black",
+              "stock": 12
+            }
+          ],
+          "createdAt": "2026-06-01T09:30:00.000Z",
+          "quantity": 1
+        },
+        {
+          "id": "prod-jacket-grey-xl",
+          "barcode": "890100100005",
+          "sku": "JK-GRY-XL",
+          "name": "Lightweight Bomber Jacket",
+          "category": "Jackets",
+          "brand": "North Thread",
+          "size": "XL",
+          "color": "Grey",
+          "purchasePrice": 1150,
+          "sellingPrice": 2499,
+          "gst": 12,
+          "stock": 7,
+          "minStock": 4,
+          "variants": [
+            {
+              "size": "L",
+              "color": "Grey",
+              "stock": 6
+            },
+            {
+              "size": "XL",
+              "color": "Grey",
+              "stock": 7
+            }
+          ],
+          "createdAt": "2026-06-03T12:15:00.000Z",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 3798,
+      "discount": 0,
+      "tax": 364.83,
+      "grandTotal": 4162.83,
+      "paymentMethod": "Cash",
+      "createdAt": "2026-06-09T03:48:01.561Z"
+    }
+  ],
+  "stockMovements": [
+    {
+      "id": "mov-1",
+      "productId": "prod-shirt-blue-l",
+      "type": "IN",
+      "quantity": 20,
+      "reason": "Opening Stock",
+      "date": "2026-06-01T09:30:00.000Z"
+    },
+    {
+      "id": "mov-2",
+      "productId": "prod-kurta-green-l",
+      "type": "OUT",
+      "quantity": 2,
+      "reason": "Damaged stock adjustment",
+      "date": "2026-06-05T13:10:00.000Z"
+    }
+  ],
+  "settings": [
+    {
+      "id": "store-profile",
+      "storeName": "Retail Billing & Inventory",
+      "gstin": "29ABCDE1234F1Z5",
+      "address": "Main Market Road, Bengaluru",
+      "phone": "080-12345678"
+    }
+  ]
+}
