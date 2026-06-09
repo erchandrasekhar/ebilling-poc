@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RESOURCE_NAMES = new Set(['products', 'customers', 'invoices', 'stockMovements']);
 const dbPath = join(process.cwd(), 'db.json');
 let db = JSON.parse(readFileSync(dbPath, 'utf8'));
 
@@ -11,7 +10,7 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
-function getRequestBody(req) {
+function readBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
 
@@ -37,24 +36,17 @@ function getRequestBody(req) {
 }
 
 function createId(resourceName, item) {
-  if (item.id) {
-    return item.id;
-  }
-
-  return `${resourceName}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return item.id || `${resourceName}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function matchesFilters(item, searchParams) {
-  for (const [key, value] of searchParams.entries()) {
-    if (String(item[key]) !== value) {
-      return false;
-    }
-  }
-
-  return true;
+function matchesFilters(item, query = {}) {
+  return Object.entries(query).every(([key, value]) => {
+    if (key === 'id') return true;
+    return String(item[key]) === String(value);
+  });
 }
 
-export default async function handler(req, res) {
+export async function handleResource(req, res, resourceName, id) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -65,31 +57,22 @@ export default async function handler(req, res) {
     return;
   }
 
-  const requestUrl = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
-  const [, resourceName, id] = requestUrl.pathname.match(/^\/api\/([^/]+)\/?([^/]*)/) || [];
-
-  if (!RESOURCE_NAMES.has(resourceName)) {
-    sendJson(res, 404, { message: 'Resource not found' });
-    return;
-  }
-
   const collection = db[resourceName] || [];
 
   try {
     if (req.method === 'GET') {
       if (id) {
-        const item = collection.find((entry) => String(entry.id) === id);
+        const item = collection.find((entry) => String(entry.id) === String(id));
         sendJson(res, item ? 200 : 404, item || { message: 'Record not found' });
         return;
       }
 
-      const results = collection.filter((item) => matchesFilters(item, requestUrl.searchParams));
-      sendJson(res, 200, results);
+      sendJson(res, 200, collection.filter((item) => matchesFilters(item, req.query)));
       return;
     }
 
     if (req.method === 'POST') {
-      const payload = await getRequestBody(req);
+      const payload = await readBody(req);
       const item = { ...payload, id: createId(resourceName, payload) };
       db = { ...db, [resourceName]: [...collection, item] };
       sendJson(res, 201, item);
@@ -102,21 +85,20 @@ export default async function handler(req, res) {
         return;
       }
 
-      const payload = await getRequestBody(req);
-      const index = collection.findIndex((entry) => String(entry.id) === id);
-
+      const index = collection.findIndex((entry) => String(entry.id) === String(id));
       if (index === -1) {
         sendJson(res, 404, { message: 'Record not found' });
         return;
       }
 
-      const item = req.method === 'PATCH'
-        ? { ...collection[index], ...payload, id: collection[index].id }
-        : { ...payload, id: collection[index].id };
+      const payload = await readBody(req);
       const nextCollection = [...collection];
-      nextCollection[index] = item;
+      nextCollection[index] =
+        req.method === 'PATCH'
+          ? { ...collection[index], ...payload, id: collection[index].id }
+          : { ...payload, id: collection[index].id };
       db = { ...db, [resourceName]: nextCollection };
-      sendJson(res, 200, item);
+      sendJson(res, 200, nextCollection[index]);
       return;
     }
 
@@ -126,8 +108,7 @@ export default async function handler(req, res) {
         return;
       }
 
-      const nextCollection = collection.filter((entry) => String(entry.id) !== id);
-
+      const nextCollection = collection.filter((entry) => String(entry.id) !== String(id));
       if (nextCollection.length === collection.length) {
         sendJson(res, 404, { message: 'Record not found' });
         return;
