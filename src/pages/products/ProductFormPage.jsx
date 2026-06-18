@@ -20,7 +20,7 @@ export default function ProductFormPage() {
     const payload = {
       ...values,
       id: id || crypto.randomUUID(),
-      variants: values.variants || [{ size: values.size, color: values.color, stock: values.stock }],
+      variants: values.variants || [],
       createdAt: product?.createdAt || new Date().toISOString()
     };
     await dispatch(id ? updateProduct(payload) : createProduct(payload)).unwrap();
@@ -29,7 +29,7 @@ export default function ProductFormPage() {
 
   return (
     <>
-      <PageHeader title={id ? 'Edit Product' : 'Add Product'} subtitle="Maintain barcode, pricing, GST, variants, and stock levels." />
+      <PageHeader title={id ? 'Edit Product' : 'Add Product'} subtitle="Maintain barcode, product details, pricing, and GST." />
       {(!id || product) && <ProductForm initialValues={product} onSubmit={handleSubmit} />}
     </>
   );

@@ -11,22 +11,20 @@ import {
   Paper,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography
 } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import BarcodeScanner from '../../components/scanner/BarcodeScanner.jsx';
 import CartTable from '../../components/billing/CartTable.jsx';
 import InvoicePrint from '../../components/billing/InvoicePrint.jsx';
+import BarcodeScanner from '../../components/scanner/BarcodeScanner.jsx';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import { productService } from '../../services/productService.js';
-import { addToCart, clearCart, setCustomerId, setDiscount, setPaymentMethod } from '../../store/slices/cartSlice.js';
+import { addToCart, clearCart, setCustomerId, setPaymentMethod } from '../../store/slices/cartSlice.js';
 import { fetchCustomers } from '../../store/slices/customersSlice.js';
 import { createInvoice } from '../../store/slices/invoicesSlice.js';
-import { fetchProducts, updateProduct } from '../../store/slices/productsSlice.js';
-import { calculateCartTotals, createInvoiceNo, formatCurrency } from '../../utils/billing.js';
+import { fetchProducts } from '../../store/slices/productsSlice.js';
+import { calculateCartTotals, calculateItemTotals, createInvoiceNo, formatCurrency } from '../../utils/billing.js';
 
 export default function BillingPage() {
   const dispatch = useDispatch();
@@ -41,11 +39,8 @@ export default function BillingPage() {
     dispatch(fetchCustomers());
   }, [dispatch]);
 
-  const totals = useMemo(
-    () => calculateCartTotals(cart.items, cart.discountType, cart.discountValue),
-    [cart.discountType, cart.discountValue, cart.items]
-  );
-  const customer = customers.find((item) => item.id === cart.customerId);
+  const totals = useMemo(() => calculateCartTotals(cart.items), [cart.items]);
+  const invoiceCustomer = customers.find((item) => item.id === lastInvoice?.customerId);
 
   async function handleBarcodeScan(barcode) {
     const product = products.find((item) => item.barcode === barcode) || (await productService.findByBarcode(barcode));
@@ -63,29 +58,42 @@ export default function BillingPage() {
       return;
     }
 
+    const invoiceItems = cart.items.map((item) => {
+      const line = calculateItemTotals(item);
+
+      return {
+        ...item,
+        discountPercent: line.discountPercent,
+        lineSubtotal: line.subtotal,
+        discountAmount: line.discount,
+        taxableAmount: line.taxable,
+        taxAmount: line.tax,
+        cgstAmount: line.cgst,
+        sgstAmount: line.sgst,
+        lineTotal: line.total
+      };
+    });
+
     const invoice = {
       id: crypto.randomUUID(),
       invoiceNo: createInvoiceNo(),
       customerId: cart.customerId,
-      items: cart.items,
+      items: invoiceItems,
       subtotal: totals.subtotal,
       discount: totals.discount,
+      taxable: totals.taxable,
       tax: totals.tax,
+      cgst: totals.cgst,
+      sgst: totals.sgst,
       grandTotal: totals.grandTotal,
       paymentMethod: cart.paymentMethod,
       createdAt: new Date().toISOString()
     };
 
     await dispatch(createInvoice(invoice)).unwrap();
-    await Promise.all(
-      cart.items.map((cartItem) => {
-        const product = products.find((item) => item.id === cartItem.id);
-        return product ? dispatch(updateProduct({ ...product, stock: Math.max(product.stock - cartItem.quantity, 0) })).unwrap() : null;
-      })
-    );
     setLastInvoice(invoice);
     dispatch(clearCart());
-    setNotice(`Invoice ${invoice.invoiceNo} saved. Stock has been updated.`);
+    setNotice(`Invoice ${invoice.invoiceNo} saved.`);
   }
 
   return (
@@ -100,7 +108,7 @@ export default function BillingPage() {
                 <BarcodeScanner onScan={handleBarcodeScan} />
                 <Autocomplete
                   options={products}
-                  getOptionLabel={(option) => `${option.name} · ${option.sku} · ${option.barcode}`}
+                  getOptionLabel={(option) => `${option.name} - ${option.sku} - ${option.barcode}`}
                   onChange={(_, value) => value && dispatch(addToCart(value))}
                   renderInput={(params) => <TextField {...params} label="Manual product search" InputProps={{ ...params.InputProps, startAdornment: <Search sx={{ mr: 1 }} /> }} />}
                 />
@@ -117,32 +125,20 @@ export default function BillingPage() {
             <CardContent>
               <Stack spacing={2}>
                 <TextField select label="Customer" value={cart.customerId} onChange={(event) => dispatch(setCustomerId(event.target.value))}>
-                  {customers.map((item) => <MenuItem key={item.id} value={item.id}>{item.name} · {item.mobile}</MenuItem>)}
+                  {customers.map((item) => <MenuItem key={item.id} value={item.id}>{item.name} - {item.mobile}</MenuItem>)}
                 </TextField>
-                <ToggleButtonGroup
-                  exclusive
-                  fullWidth
-                  value={cart.discountType}
-                  onChange={(_, value) => value && dispatch(setDiscount({ type: value, value: cart.discountValue }))}
-                >
-                  <ToggleButton value="percent">Percent</ToggleButton>
-                  <ToggleButton value="flat">Flat</ToggleButton>
-                </ToggleButtonGroup>
-                <TextField
-                  type="number"
-                  label="Discount"
-                  value={cart.discountValue}
-                  onChange={(event) => dispatch(setDiscount({ type: cart.discountType, value: event.target.value }))}
-                />
                 <TextField select label="Payment Method" value={cart.paymentMethod} onChange={(event) => dispatch(setPaymentMethod(event.target.value))}>
                   {['Cash', 'UPI', 'Card', 'Split Payment'].map((method) => <MenuItem key={method} value={method}>{method}</MenuItem>)}
                 </TextField>
                 <Divider />
                 <Stack spacing={1}>
-                  <Stack direction="row" justifyContent="space-between"><Typography>Subtotal</Typography><Typography>{formatCurrency(totals.subtotal)}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between"><Typography>MRP Subtotal</Typography><Typography>{formatCurrency(totals.subtotal)}</Typography></Stack>
                   <Stack direction="row" justifyContent="space-between"><Typography>Discount</Typography><Typography>{formatCurrency(totals.discount)}</Typography></Stack>
-                  <Stack direction="row" justifyContent="space-between"><Typography>GST</Typography><Typography>{formatCurrency(totals.tax)}</Typography></Stack>
-                  <Stack direction="row" justifyContent="space-between"><Typography variant="h6">Total</Typography><Typography variant="h6">{formatCurrency(totals.grandTotal)}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between"><Typography>Taxable Value</Typography><Typography>{formatCurrency(totals.taxable)}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between"><Typography>CGST</Typography><Typography>{formatCurrency(totals.cgst)}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between"><Typography>SGST</Typography><Typography>{formatCurrency(totals.sgst)}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between"><Typography>GST Included in Total</Typography><Typography>{formatCurrency(totals.tax)}</Typography></Stack>
+                  <Stack direction="row" justifyContent="space-between"><Typography variant="h6">Amount Payable</Typography><Typography variant="h6">{formatCurrency(totals.grandTotal)}</Typography></Stack>
                 </Stack>
                 <Button variant="contained" size="large" onClick={completeInvoice}>
                   Generate Invoice
@@ -155,7 +151,7 @@ export default function BillingPage() {
           </Card>
         </Grid>
       </Grid>
-      <InvoicePrint invoice={lastInvoice} customer={customer} />
+      <InvoicePrint invoice={lastInvoice} customer={invoiceCustomer} />
     </>
   );
 }

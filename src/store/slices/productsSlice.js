@@ -13,14 +13,7 @@ const productsSlice = createSlice({
     status: 'idle',
     error: null
   },
-  reducers: {
-    reduceStock(state, action) {
-      action.payload.forEach((cartItem) => {
-        const product = state.items.find((item) => item.id === cartItem.id);
-        if (product) product.stock = Math.max(product.stock - cartItem.quantity, 0);
-      });
-    }
-  },
+  reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(fetchProducts.pending, (state) => {
@@ -47,5 +40,4 @@ const productsSlice = createSlice({
   }
 });
 
-export const { reduceStock } = productsSlice.actions;
 export default productsSlice.reducer;

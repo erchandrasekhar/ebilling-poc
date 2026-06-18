@@ -9,11 +9,8 @@ const defaults = {
   brand: '',
   size: '',
   color: '',
-  purchasePrice: 0,
   sellingPrice: 0,
-  gst: 5,
-  stock: 0,
-  minStock: 5
+  gst: 5
 };
 
 export default function ProductForm({ initialValues, onSubmit, isSaving }) {
@@ -21,7 +18,7 @@ export default function ProductForm({ initialValues, onSubmit, isSaving }) {
     defaultValues: initialValues || defaults
   });
 
-  const numberFields = ['purchasePrice', 'sellingPrice', 'gst', 'stock', 'minStock'];
+  const numberFields = ['sellingPrice', 'gst'];
 
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
@@ -34,11 +31,8 @@ export default function ProductForm({ initialValues, onSubmit, isSaving }) {
             ['brand', 'Brand'],
             ['size', 'Size'],
             ['color', 'Color'],
-            ['purchasePrice', 'Purchase Price'],
-            ['sellingPrice', 'Selling Price'],
-            ['gst', 'GST %'],
-            ['stock', 'Stock'],
-            ['minStock', 'Min Stock']
+            ['sellingPrice', 'Selling Price (Incl. GST)'],
+            ['gst', 'GST %']
           ].map(([name, label]) => (
             <Grid item xs={12} sm={6} md={4} key={name}>
               <Controller

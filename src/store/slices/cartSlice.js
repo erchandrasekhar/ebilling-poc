@@ -4,8 +4,6 @@ const cartSlice = createSlice({
   name: 'cart',
   initialState: {
     items: [],
-    discountType: 'percent',
-    discountValue: 0,
     paymentMethod: 'Cash',
     customerId: 'cust-walk-in'
   },
@@ -16,7 +14,7 @@ const cartSlice = createSlice({
       if (existing) {
         existing.quantity += 1;
       } else {
-        state.items.push({ ...product, quantity: 1 });
+        state.items.push({ ...product, quantity: 1, discountPercent: 0 });
       }
     },
     removeFromCart(state, action) {
@@ -27,6 +25,13 @@ const cartSlice = createSlice({
       const item = state.items.find((cartItem) => cartItem.id === id);
       if (item) item.quantity = Math.max(Number(quantity) || 1, 1);
     },
+    updateItemDiscount(state, action) {
+      const { id, discountPercent } = action.payload;
+      const item = state.items.find((cartItem) => cartItem.id === id);
+      if (item) {
+        item.discountPercent = Math.min(Math.max(Number(discountPercent) || 0, 0), 100);
+      }
+    },
     incrementItem(state, action) {
       const item = state.items.find((cartItem) => cartItem.id === action.payload);
       if (item) item.quantity += 1;
@@ -34,10 +39,6 @@ const cartSlice = createSlice({
     decrementItem(state, action) {
       const item = state.items.find((cartItem) => cartItem.id === action.payload);
       if (item) item.quantity = Math.max(item.quantity - 1, 1);
-    },
-    setDiscount(state, action) {
-      state.discountType = action.payload.type;
-      state.discountValue = Number(action.payload.value) || 0;
     },
     setPaymentMethod(state, action) {
       state.paymentMethod = action.payload;
@@ -47,8 +48,6 @@ const cartSlice = createSlice({
     },
     clearCart(state) {
       state.items = [];
-      state.discountType = 'percent';
-      state.discountValue = 0;
       state.paymentMethod = 'Cash';
       state.customerId = 'cust-walk-in';
     }
@@ -62,8 +61,8 @@ export const {
   incrementItem,
   removeFromCart,
   setCustomerId,
-  setDiscount,
   setPaymentMethod,
+  updateItemDiscount,
   updateQuantity
 } = cartSlice.actions;
 export default cartSlice.reducer;

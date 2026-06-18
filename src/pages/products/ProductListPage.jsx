@@ -1,19 +1,5 @@
 import { Add, Delete, Download, Edit, Search } from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Chip,
-  FormControl,
-  IconButton,
-  InputAdornment,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField,
-  Tooltip
-} from '@mui/material';
+import { Box, Button, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Paper, Select, Stack, TextField, Tooltip } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -55,12 +41,6 @@ export default function ProductListPage() {
     { field: 'color', headerName: 'Color', width: 100 },
     { field: 'sellingPrice', headerName: 'Price', width: 120, valueFormatter: (value) => formatCurrency(value) },
     {
-      field: 'stock',
-      headerName: 'Stock',
-      width: 120,
-      renderCell: ({ row }) => <Chip size="small" color={row.stock <= row.minStock ? 'warning' : 'success'} label={row.stock} />
-    },
-    {
       field: 'actions',
       headerName: '',
       sortable: false,
@@ -86,7 +66,7 @@ export default function ProductListPage() {
     <>
       <PageHeader
         title="Products"
-        subtitle="Search, filter, export, and maintain barcode-ready garment inventory."
+        subtitle="Search, filter, export, and maintain barcode-ready product pricing."
         actions={
           <Stack direction="row" spacing={1}>
             <Button startIcon={<Download />} variant="outlined" onClick={() => exportCsv('products.csv', rows)}>

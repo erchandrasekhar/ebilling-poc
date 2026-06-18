@@ -17,7 +17,6 @@ import {
   Assessment,
   Dashboard,
   DarkMode,
-  Inventory2,
   LightMode,
   Menu,
   People,
@@ -32,7 +31,6 @@ const drawerWidth = 248;
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
   { label: 'Products', path: '/products', icon: <Style /> },
-  { label: 'Inventory', path: '/inventory', icon: <Inventory2 /> },
   { label: 'POS Billing', path: '/billing', icon: <PointOfSale /> },
   { label: 'Invoices', path: '/invoices', icon: <ReceiptLong /> },
   { label: 'Customers', path: '/customers', icon: <People /> },
@@ -85,7 +83,7 @@ export default function MainLayout({ mode, onToggleMode }) {
             </IconButton>
           )}
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            Billing & Inventory
+            Retail Billing
           </Typography>
           <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
             <IconButton onClick={onToggleMode}>{mode === 'light' ? <DarkMode /> : <LightMode />}</IconButton>

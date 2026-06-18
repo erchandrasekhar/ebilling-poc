@@ -1,20 +1,62 @@
-export function calculateCartTotals(items, discountType = 'percent', discountValue = 0) {
-  const subtotal = items.reduce((sum, item) => sum + item.sellingPrice * item.quantity, 0);
-  const discount =
-    discountType === 'flat'
-      ? Math.min(Number(discountValue) || 0, subtotal)
-      : subtotal * ((Number(discountValue) || 0) / 100);
-  const taxable = Math.max(subtotal - discount, 0);
-  const tax = items.reduce((sum, item) => {
-    const itemTotal = item.sellingPrice * item.quantity;
-    const itemShare = subtotal ? itemTotal / subtotal : 0;
-    return sum + taxable * itemShare * ((Number(item.gst) || 0) / 100);
-  }, 0);
+export function clampDiscountPercent(value) {
+  return Math.min(Math.max(Number(value) || 0, 0), 100);
+}
+
+export function roundCurrency(value) {
+  return Math.round((Number(value) || 0) * 100) / 100;
+}
+
+export function calculateItemTotals(item) {
+  const quantity = Math.max(Number(item.quantity) || 1, 1);
+  const price = Number(item.sellingPrice) || 0;
+  const subtotal = roundCurrency(price * quantity);
+  const discountPercent = clampDiscountPercent(item.discountPercent);
+  const discount = roundCurrency(subtotal * (discountPercent / 100));
+  const total = roundCurrency(Math.max(subtotal - discount, 0));
+  const gstRate = Math.max(Number(item.gst) || 0, 0);
+  const taxable = roundCurrency(gstRate ? total / (1 + gstRate / 100) : total);
+  const tax = roundCurrency(total - taxable);
+  const cgst = roundCurrency(tax / 2);
+  const sgst = roundCurrency(tax - cgst);
+
   return {
     subtotal,
+    discountPercent,
     discount,
+    gstRate,
+    taxable,
     tax,
-    grandTotal: taxable + tax
+    cgst,
+    sgst,
+    total
+  };
+}
+
+export function calculateCartTotals(items) {
+  const totals = items.reduce(
+    (sum, item) => {
+      const line = calculateItemTotals(item);
+      sum.subtotal += line.subtotal;
+      sum.discount += line.discount;
+      sum.taxable += line.taxable;
+      sum.tax += line.tax;
+      sum.cgst += line.cgst;
+      sum.sgst += line.sgst;
+      return sum;
+    },
+    { subtotal: 0, discount: 0, taxable: 0, tax: 0, cgst: 0, sgst: 0 }
+  );
+
+  const grandTotal = roundCurrency(totals.subtotal - totals.discount);
+
+  return {
+    subtotal: roundCurrency(totals.subtotal),
+    discount: roundCurrency(totals.discount),
+    taxable: roundCurrency(totals.taxable),
+    tax: roundCurrency(totals.tax),
+    cgst: roundCurrency(totals.cgst),
+    sgst: roundCurrency(totals.sgst),
+    grandTotal
   };
 }
 
